@@ -15,8 +15,14 @@ st.set_page_config(page_title="우리 동네 착한가격업소", page_icon="�
 @st.cache_resource
 def init_firebase():
     if not firebase_admin._apps:
-        # 로컬 개발 시 json 파일 사용 (Streamlit Cloud 배포 시 st.secrets dict 활용 가능)
-        cred = credentials.Certificate("firebase_key.json")
+        # 1. secrets.toml 또는 Streamlit Cloud Secrets에 [firebase] 설정이 있는 경우
+        if "firebase" in st.secrets:
+            cred_dict = dict(st.secrets["firebase"])
+            cred = credentials.Certificate(cred_dict)
+        # 2. 로컬 폴더에 firebase_key.json 파일이 있는 경우
+        else:
+            cred = credentials.Certificate("firebase_key.json")
+            
         firebase_admin.initialize_app(cred)
     return firestore.client()
 
